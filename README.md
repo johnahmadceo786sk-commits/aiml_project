@@ -5,19 +5,25 @@ No explanations — just the full ordered execution flow.
 🔹 1️⃣ Connect to EC2
 chmod 400 786.pem
 ssh -i 786.pem ubuntu@YOUR_PUBLIC_IP
+
 🔹 2️⃣ Update Server
 sudo apt update && sudo apt upgrade -y
+
 🔹 3️⃣ Install Python + Git
 sudo apt install python3-pip python3-venv git -y
+
 🔹 4️⃣ Clone Project
 git clone https://github.com/johnahmadceo786sk-commits/aiml_project.git
 cd aiml_project/backend
+
 🔹 5️⃣ Create Virtual Environment
 python3 -m venv venv
 source venv/bin/activate
+
 🔹 6️⃣ Install Requirements
 pip install --upgrade pip
 pip install -r requirements.txt
+
 🔹 7️⃣ Test Backend Manually
 uvicorn main:app --host 0.0.0.0 --port 8000
 
