@@ -69,7 +69,8 @@ Add:
 Type	Port	Source
 Custom TCP	8000	0.0.0.0/0
 SSH	22	0.0.0.0/0
-🔹 1️⃣2️⃣ Test Final
+🔹 1️⃣
+2️⃣ Test Final
 http://YOUR_PUBLIC_IP:8000/docs
 🔹 Useful Commands
 
