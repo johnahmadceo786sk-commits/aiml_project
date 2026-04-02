@@ -161,6 +161,195 @@ Runs as background service
 
 
 
+# 🚀 Full Stack Deployment (Docker + EC2)
+
+## 📌 Overview
+
+This project is deployed using:
+
+* Backend: FastAPI
+* Frontend: Static HTML served via NGINX
+* Database: PostgreSQL (Docker container)
+* Infrastructure: AWS EC2
+* Containerization: Docker & Docker Compose
+
+---
+
+# 🧱 1. Project Structure
+
+```
+aiml_project/
+├── backend/
+│   ├── Dockerfile
+│   ├── main.py
+│   ├── database.py
+│   └── requirements.txt
+├── frontend/
+│   └── index.html
+├── docker-compose.yml
+```
+
+---
+
+# ⚙️ 2. Install Docker & Docker Compose (EC2)
+
+```bash
+sudo apt update
+sudo apt install docker.io -y
+sudo systemctl start docker
+sudo systemctl enable docker
+
+sudo apt install docker-compose -y
+```
+
+---
+
+# 🔐 3. Grant Docker Permissions
+
+```bash
+sudo usermod -aG docker $USER
+newgrp docker
+```
+
+---
+
+# 🐳 4. Backend Dockerfile
+
+```Dockerfile
+FROM python:3.10
+
+WORKDIR /app
+
+COPY backend/ .
+
+RUN pip install --no-cache-dir -r requirements.txt
+
+CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]
+```
+
+---
+
+# 🗄️ 5. Database Configuration (backend/database.py)
+
+```python
+import os
+from sqlalchemy import create_engine
+
+DATABASE_URL = os.getenv(
+    "DATABASE_URL",
+    "postgresql://postgres:postgres@db:5432/aiml_db"
+)
+
+engine = create_engine(DATABASE_URL)
+```
+
+---
+
+# 🧩 6. Docker Compose Setup
+
+```yaml
+version: "3"
+
+services:
+  db:
+    image: postgres:15
+    container_name: postgres_db
+    restart: always
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: aiml_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: backend
+    depends_on:
+      - db
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@db:5432/aiml_db
+    ports:
+      - "8000:8000"
+
+  frontend:
+    image: nginx:latest
+    container_name: frontend
+    ports:
+      - "3000:80"
+    volumes:
+      - ./frontend:/usr/share/nginx/html
+
+volumes:
+  postgres_data:
+```
+
+---
+
+# 🚀 7. Run Application
+
+```bash
+docker-compose up --build
+```
+
+---
+
+# 🌐 8. Access Application
+
+* Backend (API Docs):
+  http://<EC2_PUBLIC_IP>:8000/docs
+
+* Frontend:
+  http://<EC2_PUBLIC_IP>:3000
+
+---
+
+# 🔄 9. Restart Services
+
+```bash
+docker-compose down
+docker-compose up --build
+```
+
+---
+
+# 🔓 10. Enable CORS (Backend)
+
+```python
+from fastapi.middleware.cors import CORSMiddleware
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+```
+
+---
+
+# 📦 11. Key Features
+
+* Containerized full-stack deployment
+* PostgreSQL with persistent volume
+* NGINX serving frontend
+* FastAPI backend with Swagger UI
+* Ready for production scaling
+
+---
+
+# 🎯 Result
+
+Application successfully deployed and accessible via public EC2 IP.
+
+---
+
+
 
 
 
